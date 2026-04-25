@@ -1,0 +1,106 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Customers</h1>
+      <p class="page-subtitle">Manage and view all customer records</p>
+    </div>
+    @if (authService.isAdmin()) {
+      <a routerLink="/customers/new" class="btn btn--primary">
+        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5">
+          <line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/>
+        </svg>
+        Add customer
+      </a>
+    }
+  </div>
+
+  <div class="filters">
+    <div class="search-wrap">
+      <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/>
+      </svg>
+      <input class="form-input search-input" type="text" placeholder="Search by name…" [formControl]="searchControl" />
+    </div>
+
+    <select class="form-input type-select" [formControl]="typeControl">
+      <option value="">All types</option>
+      <option value="Silver">Silver</option>
+      <option value="Gold">Gold</option>
+      <option value="Diamond">Diamond</option>
+    </select>
+  </div>
+
+  @if (customerService.loading()) {
+    <div class="state">
+      <div class="spinner"></div>
+    </div>
+  } @else if (customerService.customers().length === 0) {
+    <div class="state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5">
+        <path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/>
+        <path d="M23 21v-2a4 4 0 00-3-3.87"/><path d="M16 3.13a4 4 0 010 7.75"/>
+      </svg>
+      <p class="state-text">No customers found</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>ID</th>
+            <th>Name</th>
+            <th>Address</th>
+            <th>Phone</th>
+            <th>Email</th>
+            <th>Type</th>
+            <th>Discount</th>
+            @if (authService.isAdmin()) { <th>Actions</th> }
+          </tr>
+        </thead>
+        <tbody>
+          @for (c of customerService.customers(); track c.id) {
+            <tr>
+              <td class="mono">{{ shortId(c.id) }}</td>
+              <td class="name-cell">{{ c.custName }}</td>
+              <td class="addr-cell">{{ c.custAdd }}</td>
+              <td>{{ c.custPhone }}</td>
+              <td>{{ c.custEmail }}</td>
+              <td><span class="type-badge type-badge--{{ typeClass(c.custType) }}">{{ c.custType }}</span></td>
+              <td><span class="discount-badge">{{ c.discount }}%</span></td>
+              @if (authService.isAdmin()) {
+                <td>
+                  <div class="table-actions">
+                    <a [routerLink]="['/customers', c.id, 'edit']" class="btn btn--ghost btn--sm">Edit</a>
+                    <button
+                      class="btn btn--danger-ghost btn--sm"
+                      (click)="requestDelete(c.id)"
+                      [disabled]="deletingId() === c.id">
+                      {{ deletingId() === c.id ? '…' : 'Delete' }}
+                    </button>
+                  </div>
+                </td>
+              }
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>
+
+@if (confirmDeleteId()) {
+  <div class="modal-backdrop" (click)="cancelDelete()">
+    <div class="modal modal--sm" (click)="$event.stopPropagation()">
+      <div class="modal__header">
+        <h2 class="modal__title">Delete customer?</h2>
+      </div>
+      <div class="modal__body">
+        <p class="confirm-text">This customer will be hidden from all listings.</p>
+        <div class="modal__footer">
+          <button class="btn btn--ghost" (click)="cancelDelete()">Cancel</button>
+          <button class="btn btn--danger" (click)="confirmDelete()">Delete</button>
+        </div>
+      </div>
+    </div>
+  </div>
+}

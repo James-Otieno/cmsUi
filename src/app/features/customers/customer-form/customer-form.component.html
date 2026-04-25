@@ -1,0 +1,100 @@
+<div class="page">
+  <a class="back-link" routerLink="/customers">
+    <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <line x1="19" y1="12" x2="5" y2="12"/><polyline points="12 19 5 12 12 5"/>
+    </svg>
+    Back to customers
+  </a>
+
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">{{ isEditing() ? 'Edit customer' : 'Add customer' }}</h1>
+      <p class="page-subtitle">{{ isEditing() ? 'Update customer information' : 'Fill in the details to add a new customer' }}</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state"><div class="spinner"></div></div>
+  } @else {
+    <div class="form-card">
+      @if (serverErrors().length) {
+        <div class="server-errors">
+          @for (e of serverErrors(); track e) { <p>{{ e }}</p> }
+        </div>
+      }
+
+      <form [formGroup]="form" (ngSubmit)="submit()">
+        <div class="form-grid">
+          <div class="form-group form-group--full">
+            <label class="form-label">Customer name *</label>
+            <input class="form-input" type="text" formControlName="custName" placeholder="e.g. John Smith"
+              [class.form-input--error]="custName.invalid && custName.touched" />
+            @if (custName.invalid && custName.touched) {
+              <span class="form-error">
+                @if (custName.errors?.['required']) { Name is required. }
+                @else if (custName.errors?.['maxlength']) { Max 150 characters. }
+              </span>
+            }
+          </div>
+
+          <div class="form-group form-group--full">
+            <label class="form-label">Address *</label>
+            <input class="form-input" type="text" formControlName="custAdd" placeholder="e.g. 123 Main Street, Nairobi"
+              [class.form-input--error]="custAdd.invalid && custAdd.touched" />
+            @if (custAdd.invalid && custAdd.touched) {
+              <span class="form-error">
+                @if (custAdd.errors?.['required']) { Address is required. }
+                @else if (custAdd.errors?.['maxlength']) { Max 300 characters. }
+              </span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Phone number *</label>
+            <input class="form-input" type="tel" formControlName="custPhone" placeholder="0722000001"
+              [class.form-input--error]="custPhone.invalid && custPhone.touched" />
+            @if (custPhone.invalid && custPhone.touched) {
+              <span class="form-error">
+                @if (custPhone.errors?.['required']) { Phone is required. }
+                @else { Must be exactly 10 digits. }
+              </span>
+            }
+          </div>
+
+          <div class="form-group">
+            <label class="form-label">Customer type *</label>
+            <select class="form-input" formControlName="custType"
+              [class.form-input--error]="custType.invalid && custType.touched">
+              <option value="">Select type</option>
+              <option value="Silver">Silver</option>
+              <option value="Gold">Gold</option>
+              <option value="Diamond">Diamond</option>
+            </select>
+            @if (custType.invalid && custType.touched) {
+              <span class="form-error">Customer type is required.</span>
+            }
+          </div>
+
+          <div class="form-group form-group--full">
+            <label class="form-label">Email address *</label>
+            <input class="form-input" type="email" formControlName="custEmail" placeholder="john@example.com"
+              [class.form-input--error]="custEmail.invalid && custEmail.touched" />
+            @if (custEmail.invalid && custEmail.touched) {
+              <span class="form-error">
+                @if (custEmail.errors?.['required']) { Email is required. }
+                @else if (custEmail.errors?.['email']) { Enter a valid email. }
+              </span>
+            }
+          </div>
+        </div>
+
+        <div class="form-footer">
+          <a routerLink="/customers" class="btn btn--ghost">Cancel</a>
+          <button type="submit" class="btn btn--primary" [disabled]="submitting()">
+            {{ submitting() ? 'Saving…' : (isEditing() ? 'Save changes' : 'Create customer') }}
+          </button>
+        </div>
+      </form>
+    </div>
+  }
+</div>

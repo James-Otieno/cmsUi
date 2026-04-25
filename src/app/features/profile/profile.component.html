@@ -1,0 +1,73 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Profile</h1>
+      <p class="page-subtitle">Your account information</p>
+    </div>
+  </div>
+
+  @if (loading()) {
+    <div class="state"><div class="spinner"></div></div>
+  } @else if (user(); as u) {
+    <div class="profile-layout">
+      <div class="profile-card">
+        <div class="profile-card__avatar-section">
+          <div class="profile-avatar">
+            @if (photoPreview() || getPhotoUrl(u.photoUrl); as src) {
+              <img [src]="photoPreview() ?? src" [alt]="u.name" />
+            } @else {
+              <span class="profile-avatar__initials">{{ initials }}</span>
+            }
+            @if (uploadingPhoto()) {
+              <div class="profile-avatar__uploading">
+                <div class="spinner spinner--sm"></div>
+              </div>
+            }
+          </div>
+
+          <div class="profile-card__avatar-actions">
+            <label class="btn btn--ghost btn--sm photo-label">
+              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                <path d="M21 15v4a2 2 0 01-2 2H5a2 2 0 01-2-2v-4"/>
+                <polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/>
+              </svg>
+              {{ uploadingPhoto() ? 'Uploading…' : 'Change photo' }}
+              <input type="file" accept="image/jpeg,image/png,image/webp" class="sr-only"
+                (change)="onPhotoSelected($event)" [disabled]="uploadingPhoto()" />
+            </label>
+            <p class="photo-hint">JPG, PNG or WebP</p>
+          </div>
+        </div>
+
+        <div class="profile-card__divider"></div>
+
+        <div class="profile-fields">
+          <div class="profile-field">
+            <span class="profile-field__label">Full name</span>
+            <span class="profile-field__value">{{ u.name }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field__label">Email</span>
+            <span class="profile-field__value">{{ u.email }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field__label">Phone</span>
+            <span class="profile-field__value">{{ u.phone }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field__label">Gender</span>
+            <span class="profile-field__value">{{ u.gender }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field__label">Role</span>
+            <span class="role-badge role-badge--{{ u.role.toLowerCase() }}">{{ u.role }}</span>
+          </div>
+          <div class="profile-field">
+            <span class="profile-field__label">Member since</span>
+            <span class="profile-field__value">{{ u.createdAt | date: 'mediumDate' }}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+  }
+</div>

@@ -1,0 +1,61 @@
+<div class="page">
+  <div class="page-header">
+    <div>
+      <h1 class="page-title">Users</h1>
+      <p class="page-subtitle">Manage registered user accounts</p>
+    </div>
+  </div>
+
+  @if (userService.loading()) {
+    <div class="state"><div class="spinner"></div></div>
+  } @else if (userService.users().length === 0) {
+    <div class="state">
+      <svg width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="#cbd5e1" stroke-width="1.5">
+        <path d="M20 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2"/><circle cx="12" cy="7" r="4"/>
+      </svg>
+      <p class="state-text">No users found</p>
+    </div>
+  } @else {
+    <div class="table-wrapper">
+      <table class="data-table">
+        <thead>
+          <tr>
+            <th>Name</th>
+            <th>Email</th>
+            <th>Phone</th>
+            <th>Gender</th>
+            <th>Role</th>
+            <th>Joined</th>
+            <th>Actions</th>
+          </tr>
+        </thead>
+        <tbody>
+          @for (u of userService.users(); track u.id) {
+            <tr>
+              <td class="name-cell">{{ u.name }}</td>
+              <td>{{ u.email }}</td>
+              <td>{{ u.phone }}</td>
+              <td>{{ u.gender }}</td>
+              <td>
+                <span class="role-badge role-badge--{{ u.role.toLowerCase() }}">{{ u.role }}</span>
+              </td>
+              <td>{{ u.createdAt | date: 'mediumDate' }}</td>
+              <td>
+                @if (u.role !== 'Admin') {
+                  <button
+                    class="btn btn--ghost btn--sm"
+                    (click)="promote(u.id)"
+                    [disabled]="promotingId() === u.id">
+                    {{ promotingId() === u.id ? 'Promoting…' : 'Promote to Admin' }}
+                  </button>
+                } @else {
+                  <span class="admin-label">Admin</span>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</div>

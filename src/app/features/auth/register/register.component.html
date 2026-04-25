@@ -1,0 +1,99 @@
+<div class="auth-page">
+  <div class="auth-card">
+    <div class="auth-card__brand">
+      <div class="auth-card__brand-icon">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2">
+          <rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/>
+        </svg>
+      </div>
+      <span class="auth-card__brand-name">CMS</span>
+    </div>
+
+    <h1 class="auth-card__title">Create account</h1>
+    <p class="auth-card__sub">Register to access the customer portal</p>
+
+    @if (serverErrors().length) {
+      <div class="auth-errors">
+        @for (e of serverErrors(); track e) {
+          <p>{{ e }}</p>
+        }
+      </div>
+    }
+
+    <form class="auth-form" [formGroup]="form" (ngSubmit)="submit()">
+      <div class="form-grid">
+        <div class="form-group">
+          <label class="form-label">Full name</label>
+          <input class="form-input" type="text" formControlName="name" placeholder="Jane Doe"
+            [class.form-input--error]="name.invalid && name.touched" />
+          @if (name.invalid && name.touched) {
+            <span class="form-error">
+              @if (name.errors?.['required']) { Name is required. }
+              @else if (name.errors?.['maxlength']) { Max 150 characters. }
+            </span>
+          }
+        </div>
+
+        <div class="form-group">
+          <label class="form-label">Gender</label>
+          <select class="form-input" formControlName="gender"
+            [class.form-input--error]="gender.invalid && gender.touched">
+            <option value="">Select gender</option>
+            <option value="Male">Male</option>
+            <option value="Female">Female</option>
+            <option value="Other">Other</option>
+          </select>
+          @if (gender.invalid && gender.touched) {
+            <span class="form-error">Gender is required.</span>
+          }
+        </div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Email address</label>
+        <input class="form-input" type="email" formControlName="email" placeholder="you@example.com"
+          [class.form-input--error]="email.invalid && email.touched" />
+        @if (email.invalid && email.touched) {
+          <span class="form-error">
+            @if (email.errors?.['required']) { Email is required. }
+            @else if (email.errors?.['email']) { Enter a valid email. }
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Phone number</label>
+        <input class="form-input" type="tel" formControlName="phone" placeholder="0712345678"
+          [class.form-input--error]="phone.invalid && phone.touched" />
+        @if (phone.invalid && phone.touched) {
+          <span class="form-error">
+            @if (phone.errors?.['required']) { Phone is required. }
+            @else { Must be exactly 10 digits. }
+          </span>
+        }
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Password</label>
+        <input class="form-input" type="password" formControlName="password" placeholder="Min 8 chars, 1 uppercase, 1 digit"
+          [class.form-input--error]="password.invalid && password.touched" />
+        @if (password.invalid && password.touched) {
+          <span class="form-error">
+            @if (password.errors?.['minLength']) { At least 8 characters required. }
+            @else if (password.errors?.['uppercase']) { Must contain at least one uppercase letter. }
+            @else if (password.errors?.['digit']) { Must contain at least one number. }
+            @else { Password is required. }
+          </span>
+        }
+      </div>
+
+      <button class="btn btn--primary btn--full" type="submit" [disabled]="submitting()">
+        @if (submitting()) { Creating account… } @else { Create account }
+      </button>
+    </form>
+
+    <p class="auth-footer">
+      Already have an account? <a class="auth-link" routerLink="/login">Sign in</a>
+    </p>
+  </div>
+</div>
